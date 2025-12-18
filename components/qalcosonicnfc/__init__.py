@@ -22,8 +22,10 @@ CONF_PN5180_RST_PIN = "pn5180_rst_pin"
 CONF_WATER_USAGE_SENSOR = "water_usage_sensor"
 CONF_WATER_FLOW_SENSOR = "water_flow_sensor"
 CONF_WATER_TEMPERATURE_SENSOR = "water_temperature_sensor"
+CONF_EXTERNAL_TEMPERATURE_SENSOR = "external_temperature_sensor"
 CONF_BATTERY_LEVEL_SENSOR = "battery_level_sensor"
 CONF_RAW_DATA_SENSOR = "raw_data_sensor"
+CONF_VALUE_STATUS_SENSOR = "value_status_sensor"
 
 qalcosonicnfc_ns = cg.esphome_ns.namespace("qalcosonicnfc")
 QalcosonicNfc = qalcosonicnfc_ns.class_("QalcosonicNfc", cg.PollingComponent)
@@ -51,12 +53,19 @@ CONFIG_SCHEMA = (
                 accuracy_decimals=2,
                 state_class=STATE_CLASS_MEASUREMENT,
                 device_class=DEVICE_CLASS_TEMPERATURE,),
+            cv.Optional(CONF_EXTERNAL_TEMPERATURE_SENSOR, default={ CONF_NAME: "External Temperature",}): sensor.sensor_schema(
+                unit_of_measurement=UNIT_CELSIUS,
+                icon=ICON_THERMOMETER,
+                accuracy_decimals=2,
+                state_class=STATE_CLASS_MEASUREMENT,
+                device_class=DEVICE_CLASS_TEMPERATURE,),
             cv.Optional(CONF_BATTERY_LEVEL_SENSOR, default={ CONF_NAME: "Battery Level",}): sensor.sensor_schema(
                 unit_of_measurement=UNIT_PERCENT,
                 icon=ICON_BATTERY,
                 state_class=STATE_CLASS_MEASUREMENT,
                 device_class=DEVICE_CLASS_BATTERY,),
             cv.Optional(CONF_RAW_DATA_SENSOR, default={ CONF_NAME: "Raw M-BUS Data",}): text_sensor.text_sensor_schema(),
+            cv.Optional(CONF_VALUE_STATUS_SENSOR, default={ CONF_NAME: "Value Status Sensor",}): text_sensor.text_sensor_schema(),
             cv.Required(CONF_PN5180_MOSI_PIN): pins.gpio_output_pin_schema,
             cv.Required(CONF_PN5180_MISO_PIN): pins.gpio_output_pin_schema,
             cv.Required(CONF_PN5180_SCK_PIN): pins.gpio_output_pin_schema,
@@ -88,6 +97,9 @@ async def to_code(config):
     water_temperature_sensor = await sensor.new_sensor(config.get(CONF_WATER_TEMPERATURE_SENSOR))
     cg.add(var.set_water_temperature_sensor(water_temperature_sensor))
     
+    external_temperature_sensor = await sensor.new_sensor(config.get(CONF_EXTERNAL_TEMPERATURE_SENSOR))
+    cg.add(var.set_external_temperature_sensor(external_temperature_sensor))
+
     battery_level_sensor = await sensor.new_sensor(config.get(CONF_BATTERY_LEVEL_SENSOR))
     cg.add(var.set_battery_level_sensor(battery_level_sensor))
     

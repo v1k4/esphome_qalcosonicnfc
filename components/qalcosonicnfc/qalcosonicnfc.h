@@ -67,6 +67,7 @@ class QalcosonicNfc : public esphome::PollingComponent {
   GPIOPin *BUSY_;
   GPIOPin *RST_;
   PN5180ISO15693* nfc_;
+  uint16_t errorCount;
   bool errorFlag;
   uint8_t meterUid[8];
   uint8_t *readBuffer; // Buffer for any data that is received
@@ -84,14 +85,18 @@ class QalcosonicNfc : public esphome::PollingComponent {
   sensor::Sensor *water_usage_sensor_{nullptr};
   sensor::Sensor *water_flow_sensor_{nullptr};
   sensor::Sensor *water_temperature_sensor_{nullptr};
+  sensor::Sensor *external_temperature_sensor_{nullptr};
   sensor::Sensor *battery_level_sensor_{nullptr};
   text_sensor::TextSensor *raw_data_sensor_{nullptr};
+  void publishSensors();
+  void publishSensorsAsFailed();
 
  public:
   QalcosonicNfc(GPIOPin *mosi, GPIOPin *miso, GPIOPin *sck, GPIOPin *nss, GPIOPin *busy, GPIOPin *rst);
   void set_water_usage_sensor(sensor::Sensor *water_usage_sensor) { water_usage_sensor_ = water_usage_sensor; }
   void set_water_flow_sensor(sensor::Sensor *water_flow_sensor) { water_flow_sensor_ = water_flow_sensor; }
   void set_water_temperature_sensor(sensor::Sensor *water_temperature_sensor) { water_temperature_sensor_ = water_temperature_sensor; }
+  void set_external_temperature_sensor(sensor::Sensor *external_temperature_sensor) { external_temperature_sensor_ = external_temperature_sensor; }
   void set_battery_level_sensor(sensor::Sensor *battery_level_sensor) { battery_level_sensor_ = battery_level_sensor; }
   void set_raw_data_sensor(text_sensor::TextSensor *raw_data_sensor) { raw_data_sensor_ = raw_data_sensor; }
   void setup() override;

@@ -272,6 +272,8 @@ void QalcosonicNfc::update() {
 }
 
 void QalcosonicNfc::publishSensors() {
+    ESP_LOGI(TAG, "Data=%s", getFormattedHexString(" ", this->responseLength, this->readBuffer).c_str());
+
     // Generate the final measurements from the returned buffer
     uint32_t waterUsage = uint32_t((unsigned char)(this->readBuffer[57]) << 24 |
                                    (unsigned char)(this->readBuffer[56]) << 16 |
@@ -279,20 +281,25 @@ void QalcosonicNfc::publishSensors() {
                                    (unsigned char)(this->readBuffer[54]));
     ESP_LOGI(TAG, "Water Usage: %uL / %9.3fm3", waterUsage, waterUsage/1000.0f);
 
-    int16_t waterFlow = int16_t((unsigned char)(this->readBuffer[68]) << 8 |
-                                (unsigned char)(this->readBuffer[67]));
+    int16_t waterFlow = int16_t((unsigned char)(this->readBuffer[75]) << 8 |
+                                (unsigned char)(this->readBuffer[74]));
     ESP_LOGI(TAG, "Water Flow: %iL / %9.3fm3", waterFlow, waterFlow/1000.0f);
 
-    uint16_t flowTemperature = uint16_t((unsigned char)(this->readBuffer[72]) << 8 |
-                                        (unsigned char)(this->readBuffer[71]));
+    uint16_t flowTemperature = uint16_t((unsigned char)(this->readBuffer[79]) << 8 |
+                                        (unsigned char)(this->readBuffer[78]));
     ESP_LOGI(TAG, "Water Temperature: %2.2f°C", flowTemperature/100.0f);
 
-    uint8_t batteryPercentage = this->readBuffer[85];
+    uint16_t externalTemperature = uint16_t((unsigned char)(this->readBuffer[83]) << 8 |
+                                        (unsigned char)(this->readBuffer[82]));
+    ESP_LOGI(TAG, "External Temperature: %2.1f°C", externalTemperature/10.0f);
+
+    uint8_t batteryPercentage = this->readBuffer[92];
     ESP_LOGI(TAG, "Battery Percentage: %u", batteryPercentage);
 
     this->water_usage_sensor_->publish_state(waterUsage/1000.0f);
     this->water_flow_sensor_->publish_state(waterFlow/1000.0f);
     this->water_temperature_sensor_->publish_state(flowTemperature/100.0f);
+    this->external_temperature_sensor_->publish_state(externalTemperature/10.0f);
     this->battery_level_sensor_->publish_state(batteryPercentage);
     this->raw_data_sensor_->publish_state(getFormattedHexString("", responseLength, readBuffer).c_str());
 }
@@ -301,6 +308,7 @@ void QalcosonicNfc::publishSensorsAsFailed() {
     this->water_usage_sensor_->publish_state(NAN);
     this->water_flow_sensor_->publish_state(NAN);
     this->water_temperature_sensor_->publish_state(NAN);
+    this->external_temperature_sensor_->publish_state(NAN);
     this->battery_level_sensor_->publish_state(NAN);
     //this->raw_data_sensor_->publish_state(NAN);
     this->status_set_error();
