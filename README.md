@@ -37,10 +37,9 @@ esphome:
   friendly_name: Qalcosonic W1 NFC Reader
 
 esp32:
-  #board: esp32-c3-devkitm-1
   board: esp32dev
-  framework:
-    type: arduino
+  framework
+    type: esp-idf
 
 qalcosonicnfc:
   update_interval: 60s # How often should the component query the water meter for a value. I am not sure how this affects its battery life!
